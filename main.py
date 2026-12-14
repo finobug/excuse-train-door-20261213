@@ -18,8 +18,17 @@ LIMIT = 200
 DEFAULT_DESTINATION = Path("/output/entry.txt")
 
 
+def _has_control_characters(text: str) -> bool:
+    """Return True if ``text`` holds any C0 control character (U+0000-U+001F)."""
+    return any(ord(char) < 0x20 for char in text)
+
+
 def validate(text: str, limit: int = LIMIT) -> None:
-    """Reject anything that is not a single, in-limit line of text."""
+    """Reject anything that is not a single, in-limit line of text.
+
+    ``limit`` counts Unicode code points, not encoded bytes, matching the
+    character limit the entry is judged against.
+    """
     if not text:
         raise ValueError("entry text must not be empty")
     if len(text) > limit:
@@ -28,7 +37,7 @@ def validate(text: str, limit: int = LIMIT) -> None:
         raise ValueError("entry text must not have leading or trailing whitespace")
     if "\n" in text or "\r" in text:
         raise ValueError("entry text must be a single line")
-    if any(ord(char) < 0x20 for char in text):
+    if _has_control_characters(text):
         raise ValueError("entry text must not contain control characters")
 
 
